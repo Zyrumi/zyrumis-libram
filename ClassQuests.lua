@@ -325,6 +325,11 @@ local function RewardTooltip(self)
         GameTooltip:AddLine(" ")
         GameTooltip:AddLine("You pick one of these as the reward.", 0.6, 0.6, 0.6, true)
     end
+    if self.kind == "item" then
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine("Ctrl-click: Try on", 1, 1, 1)
+        GameTooltip:AddLine("Shift-click: Link in chat", 1, 1, 1)
+    end
     GameTooltip:Show()
 end
 
@@ -344,8 +349,18 @@ local function RewardButton(r, i)
     b.border:SetTexture("Interface\\Common\\WhiteIconFrame")
     b:SetScript("OnEnter", RewardTooltip)
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    -- Clicking an icon pins the chain too, like the rest of the row.
+    -- Ctrl-click tries an item on, shift-click links it in chat (the game's own
+    -- handling, like bag items). A plain click pins the chain, like the row.
     b:SetScript("OnMouseUp", function(self, button)
+        if self.kind == "item" and IsModifiedClick() then
+            local _, link = Safe(C_Item and C_Item.GetItemInfo, self.id)
+            if type(link) == "string" then
+                HandleModifiedItemClick(link)
+            elseif IsModifiedClick("DRESSUP") and DressUpItemLink then
+                DressUpItemLink("item:" .. self.id) -- item not cached yet
+            end
+            return
+        end
         local onUp = r:GetScript("OnMouseUp")
         if onUp then
             onUp(r, button)
