@@ -158,7 +158,7 @@ local function AddMenuEntry()
     end
     menu:RegisterAddon({
         text = root.TITLE,
-        icon = "Interface\\Icons\\INV_Relics_LibramOfTruth",
+        icon = root.ICON,
         notCheckable = true,
         func = function(_, inputData)
             Click(type(inputData) == "table" and inputData.buttonName or "LeftButton")

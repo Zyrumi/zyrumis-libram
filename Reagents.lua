@@ -66,8 +66,7 @@ function Reagents.Restock()
     local steps = Reagents.Plan(want, have, Safe(GetMerchantItemMaxStack, index))
     local bought = 0
     for _, n in ipairs(steps) do
-        local ok = pcall(BuyMerchantItem, index, n)
-        if not ok then
+        if not pcall(BuyMerchantItem, index, n) then
             break
         end
         bought = bought + n
