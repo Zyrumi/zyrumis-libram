@@ -80,6 +80,7 @@ root.QUEST_DATA = {
     },
     {
         key = "vindication", title = "Pauldrons of Vindication", reward = "Pauldrons of Vindication", faction = "Alliance", level = 35,
+        after = "divinestorm",
         items = { 277236 },
         steps = {
             { ids = { 96438 }, name = "Battle at the Mannoroc Coven", level = 35, giver = "Katherine the Pure", zone = 1519, x = 48.6, y = 49.2 },

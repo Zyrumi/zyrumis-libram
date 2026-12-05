@@ -125,6 +125,10 @@ REWARD_ITEMS = {
     ("mourning", H): (286408,),               # 99187 The Reliquary of Tyr
 }
 CHOICE = {("mightstone", A)}
+# Chains the game only offers after another chain is done. Vindication: its
+# first quest needs Return to Delgren (78093, end of Divine Storm), level 35
+# (Wowhead Forever quest 96438 comments, 2026-12-05; not in QuestieDB).
+AFTER = {("vindication", A): "divinestorm"}
 
 def lua_str(s):
     return '"' + str(s).replace("\\", "\\\\").replace('"', '\\"') + '"'
@@ -156,6 +160,7 @@ for key, title, reward, fac, races, spell, steps, side in M:
     out.append("        key = %s, title = %s, reward = %s, faction = %s, level = %d,"
                % (lua_str(key), lua_str(title), lua_str(reward), lua_str(fac), lvl))
     if races: out.append("        races = %d," % races)
+    if (key, fac) in AFTER: out.append("        after = %s," % lua_str(AFTER[(key, fac)]))
     if (key, fac) in REWARD_ITEMS:
         out.append("        items = { " + ", ".join(map(str, REWARD_ITEMS[(key, fac)])) + " },")
         if (key, fac) in CHOICE: out.append("        choice = true,")

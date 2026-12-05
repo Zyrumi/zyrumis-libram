@@ -218,7 +218,8 @@ function ClassQuests.Diagnose()
 end
 
 -- How a milestone stands: { state, next, nextIndex, inLog, doneCount }
--- state: "done", "progress" (begun), "ready" (your level is high enough) or "later".
+-- state: "done", "progress" (begun), "locked" (another chain first, in needs),
+-- "ready" (your level is high enough) or "later".
 function ClassQuests.Status(m, level)
     level = level or Safe(UnitLevel, "player") or 1
     -- A later step done means the earlier ones are done too (some can't be
@@ -242,14 +243,26 @@ function ClassQuests.Status(m, level)
     local step = m.steps[nextIndex]
     local inLog = StepInLog(step)
     local state
+    local needs = lastDone == 0 and not inLog and m.after and ClassQuests.Needs(m)
     if lastDone > 0 or inLog then
         state = "progress"
+    elseif needs then
+        state = "locked"
     elseif level >= step.level then
         state = "ready"
     else
         state = "later"
     end
-    return { state = state, next = step, nextIndex = nextIndex, inLog = inLog, doneCount = lastDone }
+    return { state = state, next = step, nextIndex = nextIndex, inLog = inLog, doneCount = lastDone, needs = needs or nil }
+end
+
+-- The chain that must be done before this one is offered, while it isn't done yet.
+function ClassQuests.Needs(m)
+    for _, pre in ipairs(root.QUEST_DATA or {}) do
+        if pre.key == m.after and pre.faction == m.faction then
+            return ClassQuests.Status(pre).state ~= "done" and pre or nil
+        end
+    end
 end
 
 -------------------------------------------------------------------------------
@@ -278,6 +291,7 @@ local STATE_TEXT = {
     done = "|cff7fd17fDone|r",
     progress = "|cfff5c542In progress|r",
     ready = "|cfff5c542Ready|r",
+    locked = "|cffa0a0a0Locked|r",
     later = "|cffa0a0a0Level %d|r",
 }
 local ROW_H = 60
@@ -416,7 +430,11 @@ local function RowTooltip(self)
             GameTooltip:AddDoubleLine(QuestName(sq), StepDone(sq) and "|cff7fd17fdone|r" or "", 1, 1, 1)
         end
     end
-    if st.state ~= "done" then
+    if st.state == "locked" then
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine(("Offered once you finish %s."):format(st.needs.title), 0.8, 0.8, 0.8, true)
+        GameTooltip:AddLine(("Left-click: Map pin for %s"):format(st.needs.title), 1, 1, 1, true)
+    elseif st.state ~= "done" then
         GameTooltip:AddLine(" ")
         GameTooltip:AddLine("Left-click: Map pin for the next step", 1, 1, 1, true)
     end
@@ -442,6 +460,8 @@ local function Row(i)
         local st = ClassQuests.Status(self.milestone)
         if st.state == "done" then
             root.Print(("\"%s\" is done."):format(self.milestone.title))
+        elseif st.state == "locked" then
+            ClassQuests.PinStep(ClassQuests.Status(st.needs).next)
         else
             ClassQuests.PinStep(st.next)
         end
@@ -516,8 +536,12 @@ function Window.Fill()
             r.line2:SetText("")
         else
             local where = ClassQuests.Where(st.next)
-            r.line1:SetText(("Step %d of %d: %s%s"):format(st.nextIndex, #m.steps, QuestName(st.next),
-                st.inLog and " (in your quest log)" or ""))
+            if st.state == "locked" then
+                r.line1:SetText(("Offered once you finish %s."):format(st.needs.title))
+            else
+                r.line1:SetText(("Step %d of %d: %s%s"):format(st.nextIndex, #m.steps, QuestName(st.next),
+                    st.inLog and " (in your quest log)" or ""))
+            end
             if st.doneCount == 0 and first.giver then
                 r.line2:SetText("Starts with " .. (ClassQuests.Where(first) or first.giver))
             elseif where then
