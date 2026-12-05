@@ -412,6 +412,76 @@ root.Window = Window
 local win, content, summary, emptyNote
 local rows = {}
 
+-- Heads-ups: what to prepare before a chain (data in QuestData heads).
+-- Names come from the game; an item not cached yet shows on the next hover.
+local function AreaName(id)
+    local name = Safe(C_Map and C_Map.GetAreaInfo, id)
+    return type(name) == "string" and name ~= "" and name or nil
+end
+
+-- Item name and whether it can be traded (no binding, or binds when equipped).
+local function ItemFacts(id)
+    if not (C_Item and C_Item.GetItemInfo) then
+        return nil
+    end
+    local ok, name, _, _, _, _, _, _, _, _, _, _, _, _, bindType = pcall(C_Item.GetItemInfo, id)
+    if not ok or type(name) ~= "string" or root.IsSecret(name) then
+        if C_Item.RequestLoadItemDataByID then
+            pcall(C_Item.RequestLoadItemDataByID, id)
+        end
+        return nil
+    end
+    return name, bindType == 0 or bindType == 2
+end
+
+-- Short label for the row, under the state.
+local function HeadsTag(m)
+    local h = m.heads
+    if not h then
+        return ""
+    end
+    local n = h.dungeons and #h.dungeons or 0
+    if n > 0 then
+        return n == 1 and "1 dungeon" or (n .. " dungeons")
+    end
+    return h.gather and "Gather ahead" or "Heads-up"
+end
+
+local function HeadsTooltip(m)
+    local h = m.heads
+    if not h then
+        return
+    end
+    GameTooltip:AddLine(" ")
+    GameTooltip:AddLine("Heads-up", 1, 0.82, 0)
+    if h.dungeons then
+        local names = {}
+        for _, id in ipairs(h.dungeons) do
+            names[#names + 1] = AreaName(id)
+        end
+        if #names > 0 then
+            GameTooltip:AddLine(((#h.dungeons == 1 and "Dungeon: " or "Dungeons: ") .. table.concat(names, ", ")),
+                0.9, 0.9, 0.9, true)
+        end
+    end
+    if h.gather then
+        GameTooltip:AddLine("Gather ahead:", 0.9, 0.9, 0.9)
+        for _, g in ipairs(h.gather) do
+            local name, tradeable = ItemFacts(g[1])
+            if name then
+                GameTooltip:AddDoubleLine("  " .. (g[2] and (g[2] .. " " .. name) or name),
+                    tradeable and "AH or farm" or "farm only", 0.9, 0.9, 0.9, 0.6, 0.6, 0.6)
+            else
+                GameTooltip:AddLine("  (loading item names, hover again)", 0.6, 0.6, 0.6)
+                break
+            end
+        end
+    end
+    for _, note in ipairs(h.notes or {}) do
+        GameTooltip:AddLine(note, 0.9, 0.9, 0.9, true)
+    end
+end
+
 -- Hovering a chain lists all its steps.
 local function RowTooltip(self)
     local m = self.milestone
@@ -439,6 +509,9 @@ local function RowTooltip(self)
         for _, sq in ipairs(m.side) do
             GameTooltip:AddDoubleLine(QuestName(sq), StepDone(sq) and "|cff7fd17fdone|r" or "", 1, 1, 1)
         end
+    end
+    if st.state ~= "done" then
+        HeadsTooltip(m)
     end
     if st.state == "locked" then
         GameTooltip:AddLine(" ")
@@ -484,6 +557,10 @@ local function Row(i)
     r.state = r:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     r.state:SetPoint("TOPLEFT", 8, -6)
     r.state:SetWidth(92)
+    r.tag = r:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    r.tag:SetPoint("TOPLEFT", 8, -23)
+    r.tag:SetWidth(92)
+    r.tag:SetJustifyH("LEFT")
     r.state:SetJustifyH("LEFT")
     r.title = r:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     r.title:SetPoint("TOPLEFT", 104, -6)
@@ -518,6 +595,7 @@ function Window.Fill()
         end
         local first = m.steps[1]
         r.state:SetText(st.state == "later" and STATE_TEXT.later:format(st.next.level) or STATE_TEXT[st.state])
+        r.tag:SetText(st.state == "done" and "" or HeadsTag(m))
         local rewards = Rewards(m)
         for k, rw in ipairs(rewards) do
             local b = RewardButton(r, k)

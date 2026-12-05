@@ -132,6 +132,47 @@ CHOICE = {("mightstone", A)}
 # last Vindication quest (79970) leads into it (Wowhead Forever, 2026-12-05).
 AFTER = {("vindication", A): "divinestorm", ("whisper", A): "vindication"}
 
+# Heads-ups: what to prepare before a chain. Hand-picked facts, each with its source.
+# dungeons: area IDs (the addon asks the game for the names); only where every
+#   source of a needed item is inside that dungeon (QuestieDB spawns marked -1,-1).
+# gather: (item ID, count or None); the addon asks the game for the name and
+#   whether it can be traded (AH) or only farmed.
+# notes: plain text.
+HEADS = {
+    # QuestieDB objectives of 1644/1648 and 94434: Linen Cloth.
+    ("redemption", A): {"gather": [(2589, None)]},
+    ("redemption", H): {"gather": [(2589, None)]},
+    # 1654: Whitestone Oak Lumber only from Goblin Woodcarvers in the Deadmines (1581),
+    # Jordan's Hammer only inside Shadowfang Keep (209).
+    ("verigan", A): {"dungeons": [1581, 209]},
+    # 81790: Triple-Brewed Molten Lager is sold only by Plugger Spazzring, inside 1585.
+    ("whisper", A): {"dungeons": [1585], "notes": ["Triple-Brewed Molten Lager is bought from Plugger Spazzring."]},
+    # 8418: all Voodoo Feather sources are inside the Sunken Temple (1477).
+    ("mightstone", A): {"dungeons": [1477]},
+    # 84330: Necrotic Runestone only from Maleki the Pallid, inside Stratholme (2017).
+    ("thane", A): {"dungeons": [2017]},
+    # 7642: Stratholme Holy Water only from crates inside Stratholme (2017); 7647: Blessed
+    # Arcanite Barding from Risen Constructs inside Scholomance (2057). Materials: 7642, 7646, 7645.
+    ("charger", A): {"dungeons": [2017, 2057], "gather": [(14047, None), (12360, None), (8836, None),
+        (12800, None), (18335, None), (13724, None)]},
+    # 95036: Whitestone Oak Lumber only in the Deadmines. 95140: Old Fire-Eye is elite (QuestieDB rank 1).
+    ("moonsilver", H): {"dungeons": [1581], "notes": ["Old Fire-Eye is elite."]},
+    # Same items as the Alliance chain (QuestieDB 97179, 97185); counts, gold and reputation
+    # from a Wowhead Forever comment on 97174 (2026-12-05).
+    ("charger", H): {"dungeons": [2017, 2057], "gather": [(14047, 40), (12360, 6), (8836, 10),
+        (12800, 1), (18335, 1), (13724, 20)], "notes": ["Costs 350 gold.", "Needs Friendly with the Argent Dawn."]},
+}
+
+def heads_lua(h):
+    parts = []
+    if h.get("dungeons"):
+        parts.append("dungeons = { " + ", ".join(map(str, h["dungeons"])) + " }")
+    if h.get("gather"):
+        parts.append("gather = { " + ", ".join("{ %d%s }" % (i, ", %d" % n if n else "") for i, n in h["gather"]) + " }")
+    if h.get("notes"):
+        parts.append("notes = { " + ", ".join(map(lua_str, h["notes"])) + " }")
+    return "heads = { " + ", ".join(parts) + " },"
+
 def lua_str(s):
     return '"' + str(s).replace("\\", "\\\\").replace('"', '\\"') + '"'
 
@@ -163,6 +204,7 @@ for key, title, reward, fac, races, spell, steps, side in M:
                % (lua_str(key), lua_str(title), lua_str(reward), lua_str(fac), lvl))
     if races: out.append("        races = %d," % races)
     if (key, fac) in AFTER: out.append("        after = %s," % lua_str(AFTER[(key, fac)]))
+    if (key, fac) in HEADS: out.append("        " + heads_lua(HEADS[(key, fac)]))
     if (key, fac) in REWARD_ITEMS:
         out.append("        items = { " + ", ".join(map(str, REWARD_ITEMS[(key, fac)])) + " },")
         if (key, fac) in CHOICE: out.append("        choice = true,")

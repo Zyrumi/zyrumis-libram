@@ -17,6 +17,7 @@ root.QUEST_DATA = {
     {
         key = "redemption", title = "Redemption", reward = "Learn Redemption", faction = "Alliance", level = 12,
         races = 1,
+        heads = { gather = { { 2589 } } },
         spell = 7328,
         steps = {
             { ids = { 2998, 3681 }, name = "Tome of Divinity", level = 12, giver = "Brother Wilhelm", zone = 12, x = 41.0, y = 66.0 },
@@ -34,6 +35,7 @@ root.QUEST_DATA = {
     {
         key = "redemption", title = "Redemption", reward = "Learn Redemption", faction = "Alliance", level = 12,
         races = 4,
+        heads = { gather = { { 2589 } } },
         spell = 7328,
         steps = {
             { ids = { 2997, 2999, 3000 }, name = "Tome of Divinity", level = 12, giver = "Azar Stronghammer", zone = 1, x = 47.6, y = 52.0 },
@@ -50,6 +52,7 @@ root.QUEST_DATA = {
     },
     {
         key = "verigan", title = "Verigan's Fist", reward = "Verigan's Fist (two-handed mace)", faction = "Alliance", level = 20,
+        heads = { dungeons = { 1581, 209 } },
         items = { 6953 },
         steps = {
             { ids = { 1793, 1794 }, name = "The Tome of Valor", level = 20, giver = "Duthorian Rall", zone = 1519, x = 50.6, y = 47.4 },
@@ -103,6 +106,7 @@ root.QUEST_DATA = {
     {
         key = "whisper", title = "Whisper of Aeonas", reward = "Whisper", faction = "Alliance", level = 44,
         after = "vindication",
+        heads = { dungeons = { 1585 }, notes = { "Triple-Brewed Molten Lager is bought from Plugger Spazzring." } },
         items = { 221518 },
         steps = {
             { ids = { 81762 }, name = "Some Good News", level = 45, giver = "Aeonas the Vindicated", zone = 1519, x = 48.6, y = 49.2 },
@@ -120,6 +124,7 @@ root.QUEST_DATA = {
     },
     {
         key = "mightstone", title = "The Mightstone", reward = "Mightstone weapon", faction = "Alliance", level = 50,
+        heads = { dungeons = { 1477 } },
         items = { 20504, 20505, 20512 },
         choice = true,
         steps = {
@@ -131,6 +136,7 @@ root.QUEST_DATA = {
     },
     {
         key = "thane", title = "Hammer of the Fallen Thane", reward = "Hammer of the Fallen Thane", faction = "Alliance", level = 54,
+        heads = { dungeons = { 2017 } },
         items = { 227935 },
         steps = {
             { ids = { 84318 }, name = "Oi!", level = 54, giver = "Orthas", zone = 139, x = 61.2, y = 69.2 },
@@ -142,6 +148,7 @@ root.QUEST_DATA = {
     },
     {
         key = "charger", title = "Charger", reward = "Summon Charger", faction = "Alliance", level = 60,
+        heads = { dungeons = { 2017, 2057 }, gather = { { 14047 }, { 12360 }, { 8836 }, { 12800 }, { 18335 }, { 13724 } } },
         spell = { 23214 },
         steps = {
             { ids = { 7638, 7670 }, name = "Lord Grayson Shadowbreaker", level = 60, giver = "Duthorian Rall", zone = 1519, x = 50.6, y = 47.4 },
@@ -178,6 +185,7 @@ root.QUEST_DATA = {
     },
     {
         key = "redemption", title = "Redemption", reward = "Learn Redemption", faction = "Horde", level = 12,
+        heads = { gather = { { 2589 } } },
         spell = 7328,
         steps = {
             { ids = { 94427 }, name = "A Lesson in Divinity", level = 12, giver = "Danitha Morr", zone = 85, x = 22.0, y = 44.6 },
@@ -191,6 +199,7 @@ root.QUEST_DATA = {
     },
     {
         key = "moonsilver", title = "Moonsilver Blade and Wolfsbane", reward = "Moonsilver Blade, then Wolfsbane", faction = "Horde", level = 18,
+        heads = { dungeons = { 1581 }, notes = { "Old Fire-Eye is elite." } },
         items = { 268484, 267369 },
         steps = {
             { ids = { 91858 }, name = "Diplomatic Incident", level = 18, giver = "Danitha Morr", zone = 85, x = 22.0, y = 44.6 },
@@ -228,6 +237,7 @@ root.QUEST_DATA = {
     },
     {
         key = "charger", title = "Charger", reward = "Forsaken Charger", faction = "Horde", level = 60,
+        heads = { dungeons = { 2017, 2057 }, gather = { { 14047, 40 }, { 12360, 6 }, { 8836, 10 }, { 12800, 1 }, { 18335, 1 }, { 13724, 20 } }, notes = { "Costs 350 gold.", "Needs Friendly with the Argent Dawn." } },
         spell = { 1296534 },
         steps = {
             { ids = { 97174 }, name = "A Worthy Endeavor", level = 60, giver = "Alodan the Hopeful", zone = 85, x = 21.8, y = 45.2 },
