@@ -128,7 +128,9 @@ CHOICE = {("mightstone", A)}
 # Chains the game only offers after another chain is done. Vindication: its
 # first quest needs Return to Delgren (78093, end of Divine Storm), level 35
 # (Wowhead Forever quest 96438 comments, 2026-12-05; not in QuestieDB).
-AFTER = {("vindication", A): "divinestorm"}
+# Whisper: its first quest (81762) is given by Aeonas the Vindicated, and the
+# last Vindication quest (79970) leads into it (Wowhead Forever, 2026-12-05).
+AFTER = {("vindication", A): "divinestorm", ("whisper", A): "vindication"}
 
 def lua_str(s):
     return '"' + str(s).replace("\\", "\\\\").replace('"', '\\"') + '"'

@@ -265,6 +265,16 @@ function ClassQuests.Needs(m)
     end
 end
 
+-- For a locked chain: the chain to do now (the first one in its line of
+-- prerequisites that isn't locked itself) and how that one stands.
+function ClassQuests.Unlocker(st)
+    local chain, cst = st.needs, ClassQuests.Status(st.needs)
+    while cst.state == "locked" do
+        chain, cst = cst.needs, ClassQuests.Status(cst.needs)
+    end
+    return chain, cst
+end
+
 -------------------------------------------------------------------------------
 -- Chat note when a class quest becomes available
 -------------------------------------------------------------------------------
@@ -433,7 +443,7 @@ local function RowTooltip(self)
     if st.state == "locked" then
         GameTooltip:AddLine(" ")
         GameTooltip:AddLine(("Offered once you finish %s."):format(st.needs.title), 0.8, 0.8, 0.8, true)
-        GameTooltip:AddLine(("Left-click: Map pin for %s"):format(st.needs.title), 1, 1, 1, true)
+        GameTooltip:AddLine(("Left-click: Map pin for %s"):format(ClassQuests.Unlocker(st).title), 1, 1, 1, true)
     elseif st.state ~= "done" then
         GameTooltip:AddLine(" ")
         GameTooltip:AddLine("Left-click: Map pin for the next step", 1, 1, 1, true)
@@ -461,7 +471,8 @@ local function Row(i)
         if st.state == "done" then
             root.Print(("\"%s\" is done."):format(self.milestone.title))
         elseif st.state == "locked" then
-            ClassQuests.PinStep(ClassQuests.Status(st.needs).next)
+            local _, ust = ClassQuests.Unlocker(st)
+            ClassQuests.PinStep(ust.next)
         else
             ClassQuests.PinStep(st.next)
         end

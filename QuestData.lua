@@ -102,6 +102,7 @@ root.QUEST_DATA = {
     },
     {
         key = "whisper", title = "Whisper of Aeonas", reward = "Whisper", faction = "Alliance", level = 44,
+        after = "vindication",
         items = { 221518 },
         steps = {
             { ids = { 81762 }, name = "Some Good News", level = 45, giver = "Aeonas the Vindicated", zone = 1519, x = 48.6, y = 49.2 },
