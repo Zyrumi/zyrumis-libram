@@ -1,4 +1,4 @@
-# Unreleased
+# 1.2.2
 
 Class quests: heads-ups for chains that need preparing. The row shows how many dungeons a chain needs (or "Gather ahead"), and hovering lists the dungeons, the items to gather (marked "AH or farm" or "farm only") and notes like gold costs or reputation.
 
