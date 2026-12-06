@@ -112,6 +112,9 @@ function ClassQuests.PinStep(step)
     if not mapID then
         if step.giver then
             root.Print(("no map spot for \"%s\": it starts with %s."):format(QuestName(step), where))
+        elseif step.item then
+            root.Print(("no map spot for \"%s\": it starts from an item, %s. %s"):format(QuestName(step),
+                step.item, step.note or ""))
         else
             root.Print(("no map spot for \"%s\": you get it when you finish the step before."):format(QuestName(step)))
         end
@@ -498,10 +501,15 @@ local function RowTooltip(self)
             mark = "|cff7fd17fdone|r"
         elseif i == st.nextIndex then
             mark = "|cfff5c542next|r"
+        elseif (Safe(UnitLevel, "player") or 1) < step.level then
+            mark = "|cffa0a0a0from level " .. step.level .. "|r"
         else
-            mark = "|cffa0a0a0level " .. step.level .. "|r"
+            mark = ""
         end
         GameTooltip:AddDoubleLine(("%d. %s"):format(i, QuestName(step)), mark, 1, 1, 1)
+        if step.note and st.state ~= "done" and i > st.doneCount then
+            GameTooltip:AddLine("    " .. step.note, 0.7, 0.7, 0.7, true)
+        end
     end
     if m.side then
         GameTooltip:AddLine(" ")
@@ -615,9 +623,9 @@ function Window.Fill()
         end
         if #rewards > 0 then
             local label = m.choice and #rewards > 1 and ", pick one" or ""
-            r.title:SetText(("%s  |cffa0a0a0level %d%s|r"):format(m.title, m.level, label))
+            r.title:SetText(("%s  |cffa0a0a0from level %d%s|r"):format(m.title, m.level, label))
         else
-            r.title:SetText(("%s  |cffa0a0a0level %d, %s|r"):format(m.title, m.level, m.reward))
+            r.title:SetText(("%s  |cffa0a0a0from level %d, %s|r"):format(m.title, m.level, m.reward))
         end
         if st.state == "done" then
             r.line1:SetText(#m.steps == 1 and "All steps done."
@@ -635,6 +643,8 @@ function Window.Fill()
                 r.line2:SetText("Starts with " .. (ClassQuests.Where(first) or first.giver))
             elseif where then
                 r.line2:SetText("From " .. where)
+            elseif st.next.item then
+                r.line2:SetText("Starts from an item: " .. st.next.item)
             else
                 r.line2:SetText("Handed out when you finish the step before.")
             end

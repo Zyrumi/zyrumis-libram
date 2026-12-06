@@ -86,7 +86,7 @@ M = [
     ("divinestorm", "Cloak of the Divine Storm", "Cloak of the Divine Storm", A, None, None,
         [78088, 78089, 78090, 78091, 78092, 78093], []),
     ("vindication", "Pauldrons of Vindication", "Pauldrons of Vindication", A, None, None,
-        [96438, 79939, 79940, 79945, 79946, 96449, 79963, 79970], []),
+        [96438, 79939, 79940, 96449, 79945, 79946, 79963, 79970], []),
     ("warhorse", "Warhorse", "Summon Warhorse", A, None, (13819, 1279399),
         [(1661, 4485, 4486)], []),
     ("whisper", "Whisper of Aeonas", "Whisper", A, None, None,
@@ -155,12 +155,29 @@ HEADS = {
     # Arcanite Barding from Risen Constructs inside Scholomance (2057). Materials: 7642, 7646, 7645.
     ("charger", A): {"dungeons": [2017, 2057], "gather": [(14047, None), (12360, None), (8836, None),
         (12800, None), (18335, None), (13724, None)]},
+    # 79946 is a dungeon quest: Aeonas (217996) stands in the Scarlet Monastery (796), behind
+    # Whitemane's door in the Cathedral. Two comments on 96449 call the assassin at the hut
+    # a level 40 elite (Wowhead Forever 79945, 79946, 96449, 2026-12-06).
+    ("vindication", A): {"dungeons": [796], "notes": ["An elite assassin attacks at Aeonas's hut.",
+        "Aeonas is behind Whitemane's door in the Cathedral."]},
     # 95036: Whitestone Oak Lumber only in the Deadmines. 95140: Old Fire-Eye is elite (QuestieDB rank 1).
     ("moonsilver", H): {"dungeons": [1581], "notes": ["Old Fire-Eye is elite."]},
     # Same items as the Alliance chain (QuestieDB 97179, 97185); counts, gold and reputation
     # from a Wowhead Forever comment on 97174 (2026-12-05).
     ("charger", H): {"dungeons": [2017, 2057], "gather": [(14047, 40), (12360, 6), (8836, 10),
         (12800, 1), (18335, 1), (13724, 20)], "notes": ["Costs 350 gold.", "Needs Friendly with the Argent Dawn."]},
+}
+
+# Steps that start from a looted item, not a quest giver (QuestieDB quest field 11:
+# 79945 from item 216610, 81766 from item 219929).
+STEP_ITEM = {79945: 216610, 81766: 219929}
+# How to get a step that is easy to miss. Wowhead Forever comments, 2026-12-06:
+# 96449: Harold Riggs shows no quest until you pick the chat option about Aeonas;
+#   the Old Dinghy south of the docks takes you to the hut.
+# 79945: the Orders drop from the assassin who attacks at the hut.
+STEP_NOTE = {
+    96449: "Ask him about Aeonas (a chat option). The Old Dinghy just south of the docks takes you to the hut.",
+    79945: "Looted from the assassin who attacks at Aeonas's hut.",
 }
 
 def heads_lua(h):
@@ -187,6 +204,11 @@ def step_lua(step):
             parts.append("zone = %s, x = %.1f, y = %.1f" % (sp[0], sp[1][0], sp[1][1]))
         elif giver.get("zone"):
             parts.append("zone = %s" % giver["zone"])
+    if ids[0] in STEP_ITEM:
+        nm = entity(store, "Item", STEP_ITEM[ids[0]], [1])[1]
+        parts.append("item = " + lua_str(nm.decode() if isinstance(nm, bytes) else nm))
+    if ids[0] in STEP_NOTE:
+        parts.append("note = " + lua_str(STEP_NOTE[ids[0]]))
     return "{ " + ", ".join(parts) + " }"
 
 used = set()
